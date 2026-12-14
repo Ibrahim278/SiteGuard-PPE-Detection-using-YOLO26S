@@ -154,3 +154,32 @@ def test_failed_job_leaves_no_input_file(client):
     r = client.post("/api/jobs", files={"file": ("fake.mp4", b"\x00" * 2048, "video/mp4")})
     job = wait_for_job(client, r.json()["id"])
     assert job["status"] == "failed" and not list(job_dir(job["id"]).glob("input*"))
+
+
+def test_cancel_running_and_queued_jobs(client):
+    import time
+
+    from app.services.jobs import job_dir
+
+    def upload():
+        with open(DEMO_CLIP, "rb") as f:
+            return client.post("/api/jobs", files={"file": ("c.avi", f, "video/x-msvideo")}).json()["id"]
+
+    running, queued = upload(), upload()
+    for _ in range(300):
+        if client.get(f"/api/jobs/{running}").json()["progress"] > 0:
+            break
+        time.sleep(0.1)
+    for job_id in (queued, running):
+        assert client.post(f"/api/jobs/{job_id}/cancel").status_code == 200
+
+    job = wait_for_job(client, running)
+    assert (job["status"], job["error"]) == ("cancelled", None)
+    assert 0 < job["progress"] < 1 and 0 < job["summary"]["frames_processed"] < 300
+    assert all(e["status"] == "closed" for e in job["events"])
+
+    job = wait_for_job(client, queued)
+    assert (job["status"], job["error"], job["summary"]) == ("cancelled", None, None)
+    for job_id in (running, queued):
+        assert not list(job_dir(job_id).glob("input*"))
+        assert client.delete(f"/api/jobs/{job_id}").status_code == 204

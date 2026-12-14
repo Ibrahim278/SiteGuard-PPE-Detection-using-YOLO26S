@@ -137,7 +137,7 @@ class JobRunner:
 
         delete_inputs(d)
         status = "cancelled" if self.is_cancelled(job_id) else "done"
-        _update(job_id, status=status, progress=1.0 if status == "done" else None, summary=summary,
+        _update(job_id, status=status, summary=summary, **({"progress": 1.0} if status == "done" else {}),
                 finished_at=utcnow())
 
 
