@@ -117,3 +117,40 @@ def test_direct_url_job(client):
     job = wait_for_job(client, r.json()["id"])
     assert job["status"] == "done", job["error"]
     assert job["summary"]["frames_processed"] == 300
+
+
+def _make_video(path, size, seconds=1, rotate=None):
+    import subprocess
+
+    src = path.with_name("src_" + path.name)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"testsrc2=size={size}:rate=10:duration={seconds}",
+                    "-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p", str(src)], check=True)
+    rot = ["-display_rotation", str(rotate)] if rotate else []
+    subprocess.run(["ffmpeg", "-v", "error", "-y", *rot, "-i", str(src), "-c", "copy", str(path)], check=True)
+
+
+@pytest.mark.parametrize("size,rotate,section,expected", [
+    ("3840x2160", None, {}, (1280, 720)),                          # 4K: would exhaust a 2 GB server at full size
+    ("3840x2160", None, {"start": "0", "end": "0.6"}, (1280, 720)),
+    ("1920x1080", 90, {}, (720, 1280)),                            # portrait phone video stored sideways
+    ("640x360", None, {}, (640, 360)),                             # small videos are never enlarged
+])
+def test_large_and_rotated_videos_are_shrunk(client, tmp_path, size, rotate, section, expected):
+    from app.services.media import probe
+    from app.services.jobs import job_dir
+
+    f = tmp_path / "v.mp4"
+    _make_video(f, size, rotate=rotate)
+    r = client.post("/api/jobs", files={"file": ("v.mp4", f.read_bytes(), "video/mp4")}, data=section)
+    job = wait_for_job(client, r.json()["id"])
+    assert job["status"] == "done", job["error"]
+    out = probe(job_dir(job["id"]) / "annotated.mp4")
+    assert (out["width"], out["height"]) == expected == (job["summary"]["width"], job["summary"]["height"])
+
+
+def test_failed_job_leaves_no_input_file(client):
+    from app.services.jobs import job_dir
+
+    r = client.post("/api/jobs", files={"file": ("fake.mp4", b"\x00" * 2048, "video/mp4")})
+    job = wait_for_job(client, r.json()["id"])
+    assert job["status"] == "failed" and not list(job_dir(job["id"]).glob("input*"))

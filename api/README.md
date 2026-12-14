@@ -79,6 +79,7 @@ server → {"type":"error","message":"…"}             (bad frame; stream conti
 | `PPE_CORS_ORIGINS` | `http://localhost:5173,…` | comma-separated frontend origins |
 | `PPE_CORS_ORIGIN_REGEX` | – | extra origins as a regex, e.g. Vercel previews `https://siteguard(-[a-z0-9-]+)?\.vercel\.app` |
 | `PPE_MAX_IMAGE_MB` / `PPE_MAX_UPLOAD_MB` | 15 / 500 | |
+| `PPE_MAX_VIDEO_SIDE` | 1280 | larger videos (e.g. 4K) are shrunk to this long side in px before processing, to bound memory |
 | `PPE_MAX_VIDEO_SECONDS` | 600 | longer videos need a `start`/`end` section |
 | `PPE_MAX_STREAMS` | 2 | concurrent live streams |
 | `PPE_ENABLE_PLATFORM_URLS` | `true` | YouTube/Vimeo via yt-dlp |

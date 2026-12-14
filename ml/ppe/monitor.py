@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import time
@@ -29,6 +30,22 @@ from ppe.compliance.pipeline import ComplianceMonitor
 from ppe.config import load_config, resolve
 
 
+def video_threads(limit: int = 4) -> int:
+    """Threads for decoding/encoding. Each one buffers whole frames, so using every core of a big
+    host can exhaust a small container's memory."""
+    n = os.environ.get("PPE_CPU_THREADS") or getattr(os, "process_cpu_count", os.cpu_count)() or 1
+    return max(1, min(int(n), limit))
+
+
+def fit_frame(frame, max_side: int | None):
+    """Shrink a frame so its longer side is at most ``max_side`` (never enlarges)."""
+    h, w = frame.shape[:2]
+    if not max_side or max(h, w) <= max_side:
+        return frame
+    k = max_side / max(h, w)
+    return cv2.resize(frame, (max(2, round(w * k / 2) * 2), max(2, round(h * k / 2) * 2)), interpolation=cv2.INTER_AREA)
+
+
 class H264Writer:
     """Pipe raw frames into ffmpeg -> H.264 MP4 (falls back to OpenCV mp4v)."""
 
@@ -39,7 +56,7 @@ class H264Writer:
                 ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24",
                  "-s", f"{w}x{h}", "-r", f"{fps:.3f}", "-i", "-",
                  "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2",  # H.264 4:2:0 needs even dimensions
-                 "-c:v", "libx264", "-preset", "veryfast",
+                 "-c:v", "libx264", "-preset", "veryfast", "-threads", str(video_threads()),
                  "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(path)],
                 stdin=subprocess.PIPE)
         else:
@@ -63,23 +80,29 @@ def run(source: str, out: str, cfg: dict, stride: int = 1, max_seconds: float | 
         save_video: bool = True, monitor: ComplianceMonitor | None = None,
         on_progress: Callable[[int, int], None] | None = None,
         on_event: Callable[[dict], None] | None = None,
-        should_stop: Callable[[], bool] | None = None, verbose: bool = True) -> dict:
+        should_stop: Callable[[], bool] | None = None, verbose: bool = True,
+        max_side: int | None = None) -> dict:
     """Process a video/stream. Callbacks let a caller (the API job worker) report
-    progress ``(frames_read, total_frames)``, persist events as they happen, and cancel."""
+    progress ``(frames_read, total_frames)``, persist events as they happen, and cancel.
+    ``max_side`` shrinks larger videos first: the models run at 640 px anyway, and full 4K
+    frames need several times the memory."""
     out_dir = resolve(out)
     (out_dir / "snapshots").mkdir(parents=True, exist_ok=True)
     is_live = source.isdigit() or source.split(":", 1)[0] in {"rtsp", "rtmp", "http", "https"}
-    cap = cv2.VideoCapture(int(source) if source.isdigit() else source)
+    if source.isdigit():
+        cap = cv2.VideoCapture(int(source))
+    else:
+        cap = cv2.VideoCapture(source, cv2.CAP_FFMPEG, [cv2.CAP_PROP_N_THREADS, video_threads()])
     if not cap.isOpened():
         raise ValueError(f"Could not open source: {source}")
     src_fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
     if not 1 <= src_fps <= 240:
         src_fps = 25.0
     total = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
-    w, h = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    w = h = 0   # taken from the first frame: rotated phone videos can report swapped dimensions
 
     monitor = monitor or ComplianceMonitor.from_config(cfg)
-    writer = H264Writer(out_dir / "annotated.mp4", w, h, src_fps / stride) if save_video else None
+    writer = None
     ev_f = open(out_dir / "events.jsonl", "w")
     fr_f = open(out_dir / "frames.jsonl", "w")
 
@@ -116,6 +139,11 @@ def run(source: str, out: str, cfg: dict, stride: int = 1, max_seconds: float | 
                 break
             if should_stop and should_stop():
                 break
+            frame = fit_frame(frame, max_side)
+            if not processed:
+                h, w = frame.shape[:2]
+                if save_video:
+                    writer = H264Writer(out_dir / "annotated.mp4", w, h, src_fps / stride)
             s0 = time.perf_counter()
             res = monitor.process(frame, t)
             infer_s += time.perf_counter() - s0

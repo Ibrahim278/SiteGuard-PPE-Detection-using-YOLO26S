@@ -26,6 +26,18 @@ def job_dir(job_id: str) -> Path:
     return settings.jobs_dir / job_id
 
 
+def delete_inputs(d: Path) -> None:
+    """Keep a job's outputs, drop its (possibly large) input files."""
+    for f in [*d.glob("input*"), d / "clip.mp4"]:
+        f.unlink(missing_ok=True)
+
+
+def delete_orphaned_inputs() -> None:
+    """At startup: inputs left behind by jobs that a restart interrupted."""
+    for d in settings.jobs_dir.glob("*/"):
+        delete_inputs(d)
+
+
 def _update(job_id: str, **fields) -> None:
     with Session(engine) as s:
         job = s.get(Job, job_id)
@@ -58,12 +70,15 @@ class JobRunner:
         try:
             self._run(job_id, upload, url)
         except (urls.UrlError, media.MediaError, ValueError) as e:
+            delete_inputs(job_dir(job_id))
             _update(job_id, status="failed", error=str(e), finished_at=utcnow())
         except Exception:
             log.exception("job %s crashed", job_id)
+            delete_inputs(job_dir(job_id))
             _update(job_id, status="failed", error="Internal error while processing the video.",
                     finished_at=utcnow())
         finally:
+            delete_inputs(job_dir(job_id))  # covers jobs cancelled while queued
             with self._lock:
                 self._cancelled.discard(job_id)
 
@@ -97,7 +112,7 @@ class JobRunner:
         if not trimmed_by_download and (start is not None or end is not None):
             if start is not None and info["duration"] and start >= info["duration"]:
                 raise media.MediaError(f"Start time is past the end of the video ({info['duration']:.1f} s).")
-            src = media.trim(src, d / "clip.mp4", start, end)
+            src = media.trim(src, d / "clip.mp4", start, end, settings.max_video_side)
             info = media.probe(src)
         if info["duration"] > settings.max_video_seconds + 1:
             raise media.MediaError(f"Video is {info['duration']:.0f} s long; the limit is "
@@ -115,15 +130,12 @@ class JobRunner:
             record_event("job", job_id, rec, f"jobs/{job_id}/{snap}" if snap else None)
 
         summary = run(str(src), str(d), monitor_config(), monitor=new_monitor(), on_progress=on_progress,
-                      on_event=on_event, should_stop=lambda: self.is_cancelled(job_id), verbose=False)
+                      on_event=on_event, should_stop=lambda: self.is_cancelled(job_id), verbose=False,
+                      max_side=settings.max_video_side)
         summary["source"] = None  # don't leak server paths
         summary["input"] = info
 
-        # Keep outputs, drop the (possibly large) input files.
-        for f in d.glob("input*"):
-            f.unlink(missing_ok=True)
-        (d / "clip.mp4").unlink(missing_ok=True)
-
+        delete_inputs(d)
         status = "cancelled" if self.is_cancelled(job_id) else "done"
         _update(job_id, status=status, progress=1.0 if status == "done" else None, summary=summary,
                 finished_at=utcnow())

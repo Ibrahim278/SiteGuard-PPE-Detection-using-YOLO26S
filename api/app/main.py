@@ -14,12 +14,14 @@ from fastapi.staticfiles import StaticFiles
 
 from app.db import init_db
 from app.routers import detect, events, jobs, meta, stream
+from app.services.jobs import delete_orphaned_inputs
 from app.settings import settings
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    delete_orphaned_inputs()
     # Load models and run one dummy inference so the first real request is fast.
     import numpy as np
     from fastapi.concurrency import run_in_threadpool

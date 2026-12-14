@@ -7,6 +7,8 @@ import re
 import subprocess
 from pathlib import Path
 
+from ppe.monitor import video_threads
+
 VIDEO_EXTS = {".mp4", ".mov", ".avi", ".mkv", ".webm", ".m4v", ".mpg", ".mpeg"}
 
 
@@ -43,14 +45,17 @@ def probe(path: Path) -> dict:
             "codec": video.get("codec_name")}
 
 
-def trim(src: Path, dst: Path, start: float | None, end: float | None) -> Path:
-    cmd = ["ffmpeg", "-v", "error", "-y"]
+def trim(src: Path, dst: Path, start: float | None, end: float | None, max_side: int = 1280) -> Path:
+    threads = str(video_threads())
+    cmd = ["ffmpeg", "-v", "error", "-y", "-threads", threads]
     if start:
         cmd += ["-ss", f"{start:.3f}"]
     if end is not None:
         cmd += ["-to", f"{end:.3f}"]
     cmd += ["-i", str(src), "-map", "0:v:0", "-an", "-c:v", "libx264", "-preset", "veryfast",
-            "-pix_fmt", "yuv420p", "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2", str(dst)]
+            "-threads", threads, "-pix_fmt", "yuv420p",
+            "-vf", f"scale='min({max_side},iw)':'min({max_side},ih)':force_original_aspect_ratio=decrease:"
+                   "force_divisible_by=2", str(dst)]
     # -ss/-to before -i: fast seek; -to is then relative to the original timeline
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=1800)
     if r.returncode != 0 or not dst.exists():

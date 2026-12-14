@@ -35,6 +35,8 @@ class Settings:
 
     max_image_mb: float = field(default_factory=lambda: float(_env("MAX_IMAGE_MB", "15")))
     max_upload_mb: float = field(default_factory=lambda: float(_env("MAX_UPLOAD_MB", "500")))
+    # Larger videos are shrunk to this long side (px) before processing; 4K would need over 2 GB of RAM.
+    max_video_side: int = field(default_factory=lambda: int(_env("MAX_VIDEO_SIDE", "1280")))
     max_video_seconds: float = field(default_factory=lambda: float(_env("MAX_VIDEO_SECONDS", "600")))
     max_streams: int = field(default_factory=lambda: int(_env("MAX_STREAMS", "2")))
     download_timeout_s: float = field(default_factory=lambda: float(_env("DOWNLOAD_TIMEOUT_S", "120")))
