@@ -58,7 +58,7 @@ export default function LiveMonitor() {
 
       <div className="mb-4 space-y-2">
         <ErrorBox error={live.error} />
-        {live.status === "live" && live.stats.fps > 0 && live.stats.fps < MIN_TRACKING_FPS && (
+        {live.status === "live" && live.stats.settled && live.stats.fps < MIN_TRACKING_FPS && (
           <div role="status" className="rounded-lg border border-risk/40 bg-risk/10 px-3 py-2 text-sm text-risk">
             Low frame rate ({live.stats.fps.toFixed(0)} fps). Tracking needs about {MIN_TRACKING_FPS} fps or more, so workers may not
             be picked up. Keep this tab visible and in front; background tabs are slowed down by the browser.

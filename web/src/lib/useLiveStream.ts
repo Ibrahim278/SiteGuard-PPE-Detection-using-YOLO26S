@@ -19,6 +19,7 @@ export interface FeedItem {
 const MAX_FPS = 20;          // frames sent per second (the server drops anything it can't keep up with)
 const MAX_IN_FLIGHT = 2;     // keeps the server busy while the next frame is on the wire
 export const MIN_TRACKING_FPS = 10; // below this, heads move too far between frames to be tracked
+const FPS_SETTLE_MS = 1500;          // ignore start-up (first inference is slow) before judging the frame rate
 const TREND_WINDOW_S = 60;
 const TREND_SAMPLE_MS = 250;         // 4 points/s keeps the sparklines smooth without re-rendering every frame
 const MAX_WIDTH = 1280;      // downscale bigger cameras before sending
@@ -34,7 +35,8 @@ export function useLiveStream(video: React.RefObject<HTMLVideoElement | null>) {
   const [error, setError] = useState<string | null>(null);
   const [frame, setFrame] = useState<StreamFrame | null>(null);
   const [feed, setFeed] = useState<FeedItem[]>([]);
-  const [stats, setStats] = useState({ fps: 0, latency: 0 });
+  // settled: the stream has run long enough for fps to be meaningful (used for the low-FPS warning)
+  const [stats, setStats] = useState({ fps: 0, latency: 0, settled: false });
   const [trend, setTrend] = useState<{ points: TrendPoint[]; now: number }>({ points: [], now: 0 });
   const trendStart = useRef(0);
   const lastTrend = useRef(0);
@@ -48,6 +50,7 @@ export function useLiveStream(video: React.RefObject<HTMLVideoElement | null>) {
   const sentAt = useRef(new Map<number, number>());
   const sentCount = useRef(0);
   const resultTimes = useRef<number[]>([]);
+  const firstResult = useRef(0);
   const canvas = useRef<HTMLCanvasElement | null>(null);
 
   const cleanup = useCallback(() => {
@@ -146,6 +149,8 @@ export function useLiveStream(video: React.RefObject<HTMLVideoElement | null>) {
     ws.current = sock;
     sentCount.current = 0;
     resultTimes.current = [];
+    firstResult.current = 0;
+    setStats({ fps: 0, latency: 0, settled: false });
     trendStart.current = performance.now();
     lastTrend.current = 0;
     sock.onmessage = (ev) => {
@@ -164,8 +169,16 @@ export function useLiveStream(video: React.RefObject<HTMLVideoElement | null>) {
       sentAt.current.delete(msg.frame_id);
       const times = resultTimes.current;
       times.push(now);
-      while (times.length && now - times[0] > 2000) times.shift();
-      setStats({ fps: times.length / 2, latency: sent ? Math.round(now - sent) : 0 });
+      firstResult.current ||= now;
+      // Rate over the time actually measured (up to 2 s), so it's right from the start. Two results are
+      // always kept, so very slow streams still get a rate.
+      while (times.length > 2 && now - times[0] > 2000) times.shift();
+      const span = (now - times[0]) / 1000;
+      setStats({
+        fps: span > 0 ? (times.length - 1) / span : 0,
+        latency: sent ? Math.round(now - sent) : 0,
+        settled: now - firstResult.current >= FPS_SETTLE_MS,
+      });
       setFrame(msg);
       applyEvents(msg.events);
       if (now - lastTrend.current >= TREND_SAMPLE_MS) {
