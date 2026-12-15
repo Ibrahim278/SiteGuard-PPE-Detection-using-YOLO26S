@@ -73,7 +73,7 @@ function Hero() {
           <Link to="/analyze" className="btn-primary px-5 py-2.5 text-base">Analyze a video <ArrowRight size={18} aria-hidden /></Link>
           <Link to="/live" className="btn-ghost px-5 py-2.5 text-base"><Camera size={18} aria-hidden /> Live Monitor</Link>
         </div>
-        <p className="mt-4 text-xs text-muted">Free to try. No sign-up. Works with MP4, MOV, AVI, YouTube and Vimeo links.</p>
+        <p className="mt-4 text-xs text-muted">Free to try. No sign-up. Works with MP4, MOV, AVI and direct video links.</p>
       </div>
 
       <figure>
@@ -171,7 +171,7 @@ const FEATURES: { icon: LucideIcon; title: string; text: string; to: string; cta
   { icon: Camera, title: "Live Monitor", to: "/live", cta: "Start monitoring",
     text: "Use a webcam, or play a recording as if it were a camera. See boxes, a live compliance count and a violation feed." },
   { icon: FileVideo, title: "Video & link analysis", to: "/analyze", cta: "Analyze a video",
-    text: "Upload a video or paste a YouTube, Vimeo or direct link. Get an annotated MP4, a timeline and every incident." },
+    text: "Upload a video or paste a link to a video file. Get an annotated MP4, a timeline and every incident." },
   { icon: BarChart3, title: "Violations dashboard", to: "/violations", cta: "View dashboard",
     text: "Every incident in one place, with snapshots, filters, CSV export and a heatmap of when violations happen." },
   { icon: Cpu, title: "Open model", to: "/model", cta: "See the model",

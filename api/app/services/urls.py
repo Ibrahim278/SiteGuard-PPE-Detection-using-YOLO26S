@@ -131,7 +131,7 @@ def _fetch_pinned(t: Target, ip: str, current: str, dest: Path, max_bytes: int, 
             ctype = r.headers.get("content-type", "").split(";")[0].strip().lower()
             if ctype.startswith(("text/html", "application/json")):
                 raise UrlError("That link is a web page, not a video file. Use a direct video link "
-                               "or a YouTube/Vimeo link.")
+                               "(ending in .mp4, .mov, ...), or download it and upload the file.")
             length = int(r.headers.get("content-length") or 0)
             if length > max_bytes:
                 raise UrlError(f"Video is larger than {max_bytes // (1024 * 1024)} MB.")
@@ -161,7 +161,9 @@ def platform_error_message(e: Exception, action: str) -> str:
     low = text.lower()
     if "bot" in low and ("sign in" in low or "confirm you" in low):
         return ("YouTube is blocking downloads from this server (it limits requests from cloud "
-                f"servers). {UPLOAD_INSTEAD} Vimeo and direct video links still work.")
+                f"servers). {UPLOAD_INSTEAD} Direct video file links (ending in .mp4 etc.) still work.")
+    if any(k in low for k in ("logged-in", "logged in", "log in", "login required")):
+        return f"That site only allows downloads with a signed-in account, which this server doesn't use. {UPLOAD_INSTEAD}"
     if any(k in low for k in ("private video", "members-only", "sign in", "age-restricted", "age restricted")):
         return f"That video needs a signed-in account (private, members-only or age-restricted). {UPLOAD_INSTEAD}"
     if "unavailable" in low or "removed" in low or "does not exist" in low or "not found" in low:

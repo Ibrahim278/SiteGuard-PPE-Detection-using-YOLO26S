@@ -46,7 +46,9 @@ processing; the annotated video, events and snapshots are kept.
   CGNAT, IPv4-mapped tricks), the connection is pinned to the validated IP (TLS is
   still verified against the hostname), redirects are re-checked, and size is capped.
 - **YouTube / Vimeo** links go through `yt-dlp` (optional extra), capped at 720p,
-  and only the requested `start`–`end` section is downloaded. Check the platform's
+  and only the requested `start`–`end` section is downloaded. Both sites often block
+  cloud servers (YouTube's bot check, Vimeo's login requirement), so these links usually
+  work locally but not on a hosted API. Check the platform's
   terms before using this beyond personal or academic demos;
   `PPE_ENABLE_PLATFORM_URLS=false` turns it off.
 

@@ -72,6 +72,7 @@ class DownloadError(Exception):  # stands in for yt_dlp.utils.DownloadError
 @pytest.mark.parametrize("text, expect", [
     ("ERROR: [youtube] 0p0-lw-NSZ4: Sign in to confirm you're not a bot. Use --cookies-from-browser",
      "YouTube is blocking downloads from this server"),
+    ("ERROR: [vimeo] 76979871: The web client only works when logged-in. Use --cookies", "only allows downloads with a signed-in account"),
     ("ERROR: [youtube] abc: Private video. Sign in if you've been granted access", "signed-in account"),
     ("ERROR: [youtube] abc: Sign in to confirm your age. This video may be inappropriate", "signed-in account"),
     ("ERROR: [youtube] abc: Video unavailable. This video has been removed by the uploader", "unavailable"),

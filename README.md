@@ -47,7 +47,7 @@ is in `Project Report.docx` and `Project Presnetation.pptx`, and the original ou
 ## Features
 
 - **Live Monitor:** use a webcam, or play a recording as if it were a camera. Boxes are drawn over the video, alongside a live compliance count, trend sparklines and a violation feed with snapshots.
-- **Analyze:** check a photo instantly, or upload a video (MP4, MOV, AVI, MKV, WebM) or paste a YouTube, Vimeo or direct link, optionally just a section. You get an annotated MP4, compliance over time, a per-worker violation timeline, and each incident with a snapshot.
+- **Analyze:** check a photo instantly, or upload a video (MP4, MOV, AVI, MKV, WebM) or paste a link, optionally just a section. Direct video file links work best; YouTube and Vimeo often block cloud servers, so the hosted demo may not be able to fetch them. You get an annotated MP4, compliance over time, a per-worker violation timeline, and each incident with a snapshot.
 - **Violations dashboard:** every incident from videos and live sessions, with filters, an incidents-over-time chart, a weekday × hour heatmap and CSV export.
 - **Model page:** test-set metrics, v2 vs v3, per-class results, thresholds, and how alerts are decided.
 

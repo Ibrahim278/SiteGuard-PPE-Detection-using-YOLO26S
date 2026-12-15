@@ -134,7 +134,7 @@ function UrlTab() {
         <label htmlFor="url" className="label">Video link</label>
         <input id="url" className="input" type="url" required placeholder="https://www.youtube.com/watch?v=…  or  https://…/clip.mp4"
           value={url} onChange={(e) => setUrl(e.target.value)} />
-        <p className="mt-1.5 text-xs text-muted">Direct video files, YouTube or Vimeo. For long videos, pick a section: only that part is downloaded. Some sites (stock-video sites, and sometimes YouTube) block server downloads; if a link fails, upload the file instead.</p>
+        <p className="mt-1.5 text-xs text-muted">Works best with direct links to a video file (ending in .mp4, .mov, …). YouTube, Vimeo and stock-video sites often block downloads from servers; if a link fails, upload the file instead. For long videos, pick a section: only that part is downloaded.</p>
       </div>
       <SectionInputs {...{ start, end, setStart, setEnd }} />
       <ErrorBox error={m.error} />
