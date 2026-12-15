@@ -108,7 +108,7 @@ export default function JobDetail() {
                   <video ref={video} src={mediaUrl(j.video_url)} controls playsInline className="block max-h-[65vh] w-full bg-black" />
                   <div className="flex items-center justify-between px-4 py-2 text-xs text-muted">
                     <span>Boxes and the counter are drawn into the video.</span>
-                    <a className="inline-flex items-center gap-1 hover:text-ink" href={mediaUrl(j.video_url)} download={`${j.id}_annotated.mp4`}>
+                    <a className="-my-2 -mr-2 inline-flex items-center gap-1 px-2 py-3.5 hover:text-ink" href={mediaUrl(j.video_url)} download={`${j.id}_annotated.mp4`}>
                       <Download size={14} aria-hidden /> MP4
                     </a>
                   </div>
@@ -168,7 +168,7 @@ export default function JobDetail() {
 
 function BackLink() {
   return (
-    <Link to="/analyze" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
+    <Link to="/analyze" className="-ml-2 -mt-3 mb-1 inline-flex items-center gap-1 px-2 py-3 text-sm text-muted hover:text-ink">
       <ArrowLeft size={14} aria-hidden /> Analyze
     </Link>
   );

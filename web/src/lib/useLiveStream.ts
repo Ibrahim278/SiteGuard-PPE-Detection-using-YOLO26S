@@ -123,7 +123,8 @@ export function useLiveStream(video: React.RefObject<HTMLVideoElement | null>) {
           throw new Error("This browser can't access a camera here (it needs HTTPS or localhost). Try “Video file” instead.");
         }
         mediaStream.current = await navigator.mediaDevices.getUserMedia({
-          video: { width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false,
+          // On phones, prefer the rear camera (pointed at the site); laptops ignore this.
+          video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false,
         });
         v.srcObject = mediaStream.current;
         v.loop = false;
