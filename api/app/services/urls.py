@@ -14,6 +14,7 @@ Platform links (YouTube, Vimeo) go through yt-dlp, restricted to those hosts.
 from __future__ import annotations
 
 import ipaddress
+import logging
 import socket
 from dataclasses import dataclass
 from pathlib import Path
@@ -26,6 +27,8 @@ PLATFORM_HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be",
 ALLOWED_PORTS = {80, 443}
 MAX_REDIRECTS = 5
 USER_AGENT = "ppe-compliance-api/0.1"
+UPLOAD_INSTEAD = "Download the video and upload the file instead."
+log = logging.getLogger("ppe.urls")
 
 
 class UrlError(ValueError):
@@ -124,7 +127,7 @@ def _fetch_pinned(t: Target, ip: str, current: str, dest: Path, max_bytes: int, 
                     raise UrlError("Redirect without a location.")
                 return urljoin(current, loc)
             if r.status_code != 200:
-                raise UrlError(f"The server returned HTTP {r.status_code}.")
+                raise UrlError(http_error_message(r.status_code))
             ctype = r.headers.get("content-type", "").split(";")[0].strip().lower()
             if ctype.startswith(("text/html", "application/json")):
                 raise UrlError("That link is a web page, not a video file. Use a direct video link "
@@ -142,6 +145,32 @@ def _fetch_pinned(t: Target, ip: str, current: str, dest: Path, max_bytes: int, 
     return None
 
 
+def http_error_message(status: int) -> str:
+    if status in (401, 403, 429):
+        return (f"That site refused the download (HTTP {status}). Many sites, including stock-video "
+                f"sites such as Pixabay and Shutterstock, block automated downloads. {UPLOAD_INSTEAD}")
+    if status == 404:
+        return "Nothing was found at that link (HTTP 404). Check the address."
+    return f"The site returned an error (HTTP {status}). Try again later, or {UPLOAD_INSTEAD[0].lower()}{UPLOAD_INSTEAD[1:]}"
+
+
+def platform_error_message(e: Exception, action: str) -> str:
+    """Turn a yt-dlp error into advice the user can act on; the full text goes to the server log."""
+    text = str(e)
+    log.warning("yt-dlp %s failed: %s: %s", action, type(e).__name__, text[:500])
+    low = text.lower()
+    if "bot" in low and ("sign in" in low or "confirm you" in low):
+        return ("YouTube is blocking downloads from this server (it limits requests from cloud "
+                f"servers). {UPLOAD_INSTEAD} Vimeo and direct video links still work.")
+    if any(k in low for k in ("private video", "members-only", "sign in", "age-restricted", "age restricted")):
+        return f"That video needs a signed-in account (private, members-only or age-restricted). {UPLOAD_INSTEAD}"
+    if "unavailable" in low or "removed" in low or "does not exist" in low or "not found" in low:
+        return "That video is unavailable (removed, private or blocked in the server's region)."
+    if "429" in low or "too many requests" in low:
+        return f"The video site is rate-limiting this server right now. Try again later, or {UPLOAD_INSTEAD[0].lower()}{UPLOAD_INSTEAD[1:]}"
+    return f"Could not {action} that video link ({type(e).__name__}). {UPLOAD_INSTEAD}"
+
+
 def download_platform(url: str, dest_stem: Path, max_bytes: int, max_seconds: float,
                       start: float | None, end: float | None) -> Path:
     """Download (a section of) a YouTube/Vimeo video with yt-dlp, capped at 720p."""
@@ -156,7 +185,7 @@ def download_platform(url: str, dest_stem: Path, max_bytes: int, max_seconds: fl
         with yt_dlp.YoutubeDL(base) as ydl:
             info = ydl.extract_info(url, download=False)
     except Exception as e:  # yt-dlp raises many types
-        raise UrlError(f"Could not read that video link ({type(e).__name__}).") from None
+        raise UrlError(platform_error_message(e, "read")) from None
     duration = float(info.get("duration") or 0)
     s, e_ = start or 0.0, end if end is not None else duration
     if info.get("is_live"):
@@ -176,7 +205,7 @@ def download_platform(url: str, dest_stem: Path, max_bytes: int, max_seconds: fl
         with yt_dlp.YoutubeDL(opts) as ydl:
             ydl.download([url])
     except Exception as e:
-        raise UrlError(f"Download failed ({type(e).__name__}).") from None
+        raise UrlError(platform_error_message(e, "download")) from None
     files = sorted(dest_stem.parent.glob(dest_stem.name + ".*"))
     files = [f for f in files if f.suffix not in (".part", ".ytdl")]
     if not files:

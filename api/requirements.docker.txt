@@ -15,4 +15,4 @@ sqlmodel==0.0.50
 sqlalchemy==2.1.9
 pydantic==2.14.4
 httpx==0.28.1
-yt-dlp==2026.10.26
+yt-dlp==2026.12.12
