@@ -1,6 +1,6 @@
 # SiteGuard: PPE Detection with YOLO26
 
-[![CI](https://github.com/Ibrahim278/PPE-Detection-using-Computer-Vision-and-YOLO26S/actions/workflows/ci.yml/badge.svg)](https://github.com/Ibrahim278/PPE-Detection-using-Computer-Vision-and-YOLO26S/actions/workflows/ci.yml)
+[![CI](https://github.com/Ibrahim278/SiteGuard-PPE-Detection-using-YOLO26S/actions/workflows/ci.yml/badge.svg)](https://github.com/Ibrahim278/SiteGuard-PPE-Detection-using-YOLO26S/actions/workflows/ci.yml)
 **Live demo:** [siteguardx.vercel.app](https://siteguardx.vercel.app)
 
 This started as a course project for **CST8508 Machine Vision at Algonquin College**: fine-tune a YOLO model to
@@ -14,6 +14,7 @@ only when a bare head persists, logs each incident with a snapshot, and presents
 
 - [From course project to SiteGuard](#from-course-project-to-siteguard)
 - [Features](#features)
+- [Analyzing a video link](#analyzing-a-video-link)
 - [How it works](#how-it-works)
 - [Architecture](#architecture)
 - [Model and results](#model-and-results)
@@ -47,9 +48,40 @@ is in `Project Report.docx` and `Project Presnetation.pptx`, and the original ou
 ## Features
 
 - **Live Monitor:** use a webcam, or play a recording as if it were a camera. Boxes are drawn over the video, alongside a live compliance count, trend sparklines and a violation feed with snapshots.
-- **Analyze:** check a photo instantly, or upload a video (MP4, MOV, AVI, MKV, WebM) or paste a link, optionally just a section. Direct video file links work best; YouTube and Vimeo often block cloud servers, so the hosted demo may not be able to fetch them. You get an annotated MP4, compliance over time, a per-worker violation timeline, and each incident with a snapshot.
+- **Analyze:** check a photo instantly, or upload a video (MP4, MOV, AVI, MKV, WebM) or paste a link, optionally just a section. See [Analyzing a video link](#analyzing-a-video-link) for which links work. You get an annotated MP4, compliance over time, a per-worker violation timeline, and each incident with a snapshot.
 - **Violations dashboard:** every incident from videos and live sessions, with filters, an incidents-over-time chart, a weekday × hour heatmap and CSV export.
 - **Model page:** test-set metrics, v2 vs v3, per-class results, thresholds, and how alerts are decided.
+
+## Analyzing a video link
+
+On the **Analyze** page, choose **Video link**, paste the address and press **Analyze link**. The server downloads the
+video itself, so the link has to point **straight at a video file**, not at a web page that plays one.
+
+**Sample links to try.** Short raw clips from [Pexels](https://www.pexels.com), stored in [`samples/`](samples/):
+
+| Clip | Link to paste | Expected result |
+|---|---|---|
+| Hard-hat violation (8 s) | `https://github.com/Ibrahim278/SiteGuard-PPE-Detection-using-YOLO26S/raw/main/samples/hard-hat-violation.mp4` | About 87% compliance and 1 violation: the worker in a cap |
+| Workers walking (10 s) | `https://github.com/Ibrahim278/SiteGuard-PPE-Detection-using-YOLO26S/raw/main/samples/workers-walking.mp4` | About 97% compliance, no violations |
+
+The hosted demo runs on a single CPU, so each clip takes several minutes; the page shows progress as it goes.
+
+**Which links work on the hosted demo**
+
+| Link | Works? | Why |
+|---|---|---|
+| Direct video file: the address ends in `.mp4`, `.mov`, `.webm` etc., is public and under 500 MB (e.g. the samples above, a public S3 or Cloudinary file) | ✅ Yes | The server can download the file directly |
+| YouTube | ❌ No | YouTube blocks cloud servers with a "confirm you're not a bot" check |
+| Vimeo | ❌ No | Vimeo only allows downloads with a signed-in account |
+| Stock-video pages (Pixabay, Shutterstock, Pexels pages) | ❌ No | They block automated downloads, and the link is a web page, not a file |
+| Sharing pages (Google Drive, OneDrive previews) | ❌ Usually not | The link opens a web page, not the file |
+
+**Quick check:** open the link in a new browser tab. If you see only the video, or the file starts downloading, the link
+will work. If you see a website around the video, download the video and use **Upload** instead. When a link fails, the
+app says why (for example, YouTube's bot check or an HTTP 403 from the site).
+
+YouTube and Vimeo links usually work when you [run SiteGuard locally](#run-locally-with-docker), because the blocks
+target cloud servers rather than home connections. Check each platform's terms before downloading its videos.
 
 ## How it works
 
@@ -160,6 +192,7 @@ Git LFS), and the metrics and demo outputs are in `Evaluation and Testing/v3/`.
 ├── Training and Validation/     # v2 and v3 runs: weights, curves, configs
 ├── Evaluation and Testing/      # v2 metrics and samples; v3/ metrics, thresholds, demo videos
 ├── Project Demo Videos/         # v2 annotated demo clips
+├── samples/                     # short raw clips to try as video links (Pexels)
 └── Project Report.docx, Project Presnetation.pptx   # course deliverables
 ```
 
@@ -270,4 +303,4 @@ python -m ppe.monitor --source video.mp4 --out outputs/run       # annotated MP4
 - CST8508 Machine Vision, Algonquin College, where this project began.
 - [Safety Helmet Detection dataset](https://www.kaggle.com/datasets/andrewmvd/hard-hat-detection) (Kaggle, andrewmvd).
 - [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) and ByteTrack.
-- Demo footage from [Pexels](https://www.pexels.com) (free licence).
+- Demo footage and the clips in `samples/` from [Pexels](https://www.pexels.com) (free licence).
