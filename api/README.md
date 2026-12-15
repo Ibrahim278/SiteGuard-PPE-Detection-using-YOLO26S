@@ -89,7 +89,7 @@ server → {"type":"error","message":"…"}             (bad frame; stream conti
 | `PPE_MAX_STREAMS` | 2 | concurrent live streams |
 | `PPE_ENABLE_PLATFORM_URLS` | `true` | YouTube/Vimeo via yt-dlp |
 | `PPE_PIXABAY_API_KEY` | – | free key from [pixabay.com/api/docs](https://pixabay.com/api/docs/); lets Pixabay video page links work |
-| `PPE_PEXELS_API_KEY` | – | free key from [pexels.com/api](https://www.pexels.com/api/); lets Pexels video page links work |
+| `PPE_PEXELS_API_KEY` | – | key from [pexels.com/api](https://www.pexels.com/api/) (new keys paused as of Dec 2026); lets Pexels video page links work |
 | `PPE_ALLOW_PRIVATE_URLS` | `false` | only for a LAN camera in local testing; never on a public server |
 
 ## Tests

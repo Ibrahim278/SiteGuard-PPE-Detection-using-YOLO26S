@@ -30,7 +30,7 @@ services:
         value: "1"
       - key: PPE_PIXABAY_API_KEY       # optional: lets Pixabay video page links work (free key: pixabay.com/api/docs)
         sync: false
-      - key: PPE_PEXELS_API_KEY        # optional: lets Pexels video page links work (free key: pexels.com/api)
+      - key: PPE_PEXELS_API_KEY        # optional: lets Pexels video page links work (pexels.com/api; new keys paused as of Dec 2026)
         sync: false
       - key: PPE_PERSON_MODEL
         value: yolo26n.pt

@@ -24,6 +24,7 @@ only when a bare head persists, logs each incident with a snapshot, and presents
 - [Deployment](#deployment)
 - [Training and evaluation](#training-and-evaluation)
 - [Limitations](#limitations)
+- [Future additions](#future-additions)
 - [Acknowledgements](#acknowledgements)
 
 ---
@@ -71,7 +72,8 @@ The hosted demo runs on a single CPU, so each clip takes several minutes; the pa
 | Link | Works? | Why |
 |---|---|---|
 | Direct video file: the address ends in `.mp4`, `.mov`, `.webm` etc., is public and under 500 MB (e.g. the samples above, a public S3 or Cloudinary file) | ✅ Yes | The server can download the file directly |
-| Pixabay or Pexels video page, e.g. `https://pixabay.com/videos/construction-worker-construction-site-135891/` | ✅ Yes | Their pages block downloads, so SiteGuard asks each site's official API for the video file instead |
+| Pixabay video page, e.g. `https://pixabay.com/videos/construction-worker-construction-site-135891/` | ✅ Yes | Pixabay's pages block downloads, so SiteGuard asks the official Pixabay API for the video file instead |
+| Pexels video page | ⏳ Not yet | Built in, but switched off on the hosted demo: Pexels has paused new API keys. See [Future additions](#future-additions) |
 | YouTube | ❌ No | YouTube blocks cloud servers with a "confirm you're not a bot" check |
 | Vimeo | ❌ No | Vimeo only allows downloads with a signed-in account |
 | Other stock-video sites (Shutterstock, Adobe Stock, …) | ❌ No | They block automated downloads, and their clips are paid or watermarked |
@@ -299,10 +301,16 @@ python -m ppe.monitor --source video.mp4 --out outputs/run       # annotated MP4
 - **No login yet:** keep a deployment private, or add authentication, before sharing it widely.
 - **A demonstration, not a certified safety system:** check privacy rules before recording real sites.
 
+## Future additions
+
+- **Pexels video links:** support is already built in and tested (`api/app/services/stock.py`), but needs a Pexels API
+  key, and Pexels has paused issuing new keys. Once a key is available, set `PPE_PEXELS_API_KEY` on the API server and
+  Pexels page links will work like Pixabay ones.
+
 ## Acknowledgements
 
 - CST8508 Machine Vision, Algonquin College, where this project began.
 - [Safety Helmet Detection dataset](https://www.kaggle.com/datasets/andrewmvd/hard-hat-detection) (Kaggle, andrewmvd).
 - [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) and ByteTrack.
 - Demo footage and the clips in `samples/` from [Pexels](https://www.pexels.com) (free licence).
-- Pixabay and Pexels links are resolved with the [Pixabay API](https://pixabay.com/api/docs/) and the [Pexels API](https://www.pexels.com/api/); videos remain the work of their creators on those sites.
+- Pixabay links are resolved with the [Pixabay API](https://pixabay.com/api/docs/); videos remain the work of their creators on Pixabay.

@@ -73,7 +73,7 @@ function Hero() {
           <Link to="/analyze" className="btn-primary px-5 py-2.5 text-base">Analyze a video <ArrowRight size={18} aria-hidden /></Link>
           <Link to="/live" className="btn-ghost px-5 py-2.5 text-base"><Camera size={18} aria-hidden /> Live Monitor</Link>
         </div>
-        <p className="mt-4 text-xs text-muted">Free to try. No sign-up. Works with MP4, MOV, AVI, direct video links and Pixabay or Pexels videos.</p>
+        <p className="mt-4 text-xs text-muted">Free to try. No sign-up. Works with MP4, MOV, AVI, direct video links and Pixabay videos.</p>
       </div>
 
       <figure>
