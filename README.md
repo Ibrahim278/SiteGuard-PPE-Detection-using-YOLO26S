@@ -58,12 +58,14 @@ is in `Project Report.docx` and `Project Presnetation.pptx`, and the original ou
 On the **Analyze** page, choose **Video link**, paste the address and press **Analyze link**. The server downloads the
 video itself, so the link has to point **straight at a video file**, not at a web page that plays one.
 
-**Sample links to try.** Short raw clips from [Pexels](https://www.pexels.com), stored in [`samples/`](samples/):
+**Sample links to try.** Two short raw clips from [Pexels](https://www.pexels.com), stored in [`samples/`](samples/), and a
+Pixabay video page:
 
 | Clip | Link to paste | Expected result |
 |---|---|---|
 | Hard-hat violation (8 s) | `https://github.com/Ibrahim278/SiteGuard-PPE-Detection-using-YOLO26S/raw/main/samples/hard-hat-violation.mp4` | About 87% compliance and 1 violation: the worker in a cap |
 | Workers walking (10 s) | `https://github.com/Ibrahim278/SiteGuard-PPE-Detection-using-YOLO26S/raw/main/samples/workers-walking.mp4` | About 97% compliance, no violations |
+| Concrete pour, Pixabay page (set **Start** `0` and **End** `10`) | `https://pixabay.com/videos/construction-worker-construction-site-135891/` | 15 workers tracked, about 97% compliance, 1 short violation |
 
 The hosted demo runs on a single CPU, so each clip takes several minutes; the page shows progress as it goes.
 
