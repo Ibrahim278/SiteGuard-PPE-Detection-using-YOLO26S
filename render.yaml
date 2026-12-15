@@ -28,5 +28,9 @@ services:
         value: "1"
       - key: PPE_MAX_STREAMS           # one live stream is all 1 CPU can handle
         value: "1"
+      - key: PPE_PIXABAY_API_KEY       # optional: lets Pixabay video page links work (free key: pixabay.com/api/docs)
+        sync: false
+      - key: PPE_PEXELS_API_KEY        # optional: lets Pexels video page links work (free key: pexels.com/api)
+        sync: false
       - key: PPE_PERSON_MODEL
         value: yolo26n.pt

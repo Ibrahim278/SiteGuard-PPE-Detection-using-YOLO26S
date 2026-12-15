@@ -6,7 +6,7 @@ from sqlmodel import Session, select
 
 from app.db import Job, ViolationEvent, engine
 from app.routers.events import event_out
-from app.services import media, urls
+from app.services import media, stock, urls
 from app.services.jobs import delete_job_data, job_dir, runner
 from app.settings import settings
 
@@ -48,7 +48,12 @@ async def create_job(file: UploadFile | None = File(None), url: str | None = For
 
     if url:
         url = url.strip()
-        if not urls.is_platform_url(url):
+        video = stock.parse(url)
+        if video is not None:
+            if not settings.stock_key(video.site):
+                raise HTTPException(422, f"{stock.NAMES[video.site]} links aren't enabled on this server. "
+                                         f"{urls.UPLOAD_INSTEAD}")
+        elif not urls.is_platform_url(url):
             try:  # fail fast on obviously bad / private URLs; re-checked when downloading
                 await run_in_threadpool(urls.resolve_target, url, settings.allow_private_urls)
             except urls.UrlError as e:

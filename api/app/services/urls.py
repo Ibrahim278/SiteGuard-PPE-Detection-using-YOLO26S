@@ -148,7 +148,7 @@ def _fetch_pinned(t: Target, ip: str, current: str, dest: Path, max_bytes: int, 
 def http_error_message(status: int) -> str:
     if status in (401, 403, 429):
         return (f"That site refused the download (HTTP {status}). Many sites, including stock-video "
-                f"sites such as Pixabay and Shutterstock, block automated downloads. {UPLOAD_INSTEAD}")
+                f"sites such as Shutterstock, block automated downloads. {UPLOAD_INSTEAD}")
     if status == 404:
         return "Nothing was found at that link (HTTP 404). Check the address."
     return f"The site returned an error (HTTP {status}). Try again later, or {UPLOAD_INSTEAD[0].lower()}{UPLOAD_INSTEAD[1:]}"

@@ -41,6 +41,10 @@ class Settings:
     max_streams: int = field(default_factory=lambda: int(_env("MAX_STREAMS", "2")))
     download_timeout_s: float = field(default_factory=lambda: float(_env("DOWNLOAD_TIMEOUT_S", "120")))
 
+    # Free API keys that let Pixabay / Pexels page links work (their pages block downloads).
+    pixabay_api_key: str = field(default_factory=lambda: _env("PIXABAY_API_KEY", "").strip())
+    pexels_api_key: str = field(default_factory=lambda: _env("PEXELS_API_KEY", "").strip())
+
     enable_platform_urls: bool = field(default_factory=lambda: _bool("ENABLE_PLATFORM_URLS", True))
     # Only for local testing against your own LAN camera/server. Never enable on a public deployment.
     allow_private_urls: bool = field(default_factory=lambda: _bool("ALLOW_PRIVATE_URLS", False))
@@ -49,6 +53,9 @@ class Settings:
         self.storage_dir.mkdir(parents=True, exist_ok=True)
         if not self.db_url:
             self.db_url = f"sqlite:///{self.storage_dir / 'ppe.db'}"
+
+    def stock_key(self, site: str) -> str:
+        return {"pixabay": self.pixabay_api_key, "pexels": self.pexels_api_key}.get(site, "")
 
     @property
     def jobs_dir(self) -> Path:

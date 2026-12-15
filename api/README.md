@@ -45,6 +45,9 @@ processing; the annotated video, events and snapshots are kept.
   to public IPs only (blocks localhost, private ranges, link-local/cloud metadata,
   CGNAT, IPv4-mapped tricks), the connection is pinned to the validated IP (TLS is
   still verified against the hostname), redirects are re-checked, and size is capped.
+- **Pixabay / Pexels** video page links are turned into a direct file through each site's official API
+  (their pages block downloads), picking the largest file that fits `PPE_MAX_VIDEO_SIDE`. Each site is on
+  only when its API key is set.
 - **YouTube / Vimeo** links go through `yt-dlp` (optional extra), capped at 720p,
   and only the requested `start`–`end` section is downloaded. Both sites often block
   cloud servers (YouTube's bot check, Vimeo's login requirement), so these links usually
@@ -85,6 +88,8 @@ server → {"type":"error","message":"…"}             (bad frame; stream conti
 | `PPE_MAX_VIDEO_SECONDS` | 600 | longer videos need a `start`/`end` section |
 | `PPE_MAX_STREAMS` | 2 | concurrent live streams |
 | `PPE_ENABLE_PLATFORM_URLS` | `true` | YouTube/Vimeo via yt-dlp |
+| `PPE_PIXABAY_API_KEY` | – | free key from [pixabay.com/api/docs](https://pixabay.com/api/docs/); lets Pixabay video page links work |
+| `PPE_PEXELS_API_KEY` | – | free key from [pexels.com/api](https://www.pexels.com/api/); lets Pexels video page links work |
 | `PPE_ALLOW_PRIVATE_URLS` | `false` | only for a LAN camera in local testing; never on a public server |
 
 ## Tests

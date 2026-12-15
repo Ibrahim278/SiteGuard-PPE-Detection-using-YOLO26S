@@ -16,7 +16,7 @@ from sqlmodel import Session, delete, select
 
 from app.db import Job, ViolationEvent, engine, record_event, utcnow
 from app.runtime import monitor_config, new_monitor
-from app.services import media, urls
+from app.services import media, stock, urls
 from app.settings import settings
 
 log = logging.getLogger("ppe.jobs")
@@ -96,7 +96,12 @@ class JobRunner:
         trimmed_by_download = False
         if url:
             _update(job_id, status="downloading")
-            if urls.is_platform_url(url):
+            video = stock.parse(url)
+            if video is not None:
+                file = stock.resolve(video, settings.stock_key(video.site), settings.max_video_side)
+                src = urls.download_direct(file.url, d / "input.mp4", max_bytes, settings.download_timeout_s,
+                                           settings.allow_private_urls)
+            elif urls.is_platform_url(url):
                 if not settings.enable_platform_urls:
                     raise urls.UrlError("YouTube/Vimeo links are disabled on this server.")
                 src = urls.download_platform(url, d / "input", max_bytes, settings.max_video_seconds, start, end)

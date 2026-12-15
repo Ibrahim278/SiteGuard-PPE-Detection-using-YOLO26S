@@ -71,9 +71,10 @@ The hosted demo runs on a single CPU, so each clip takes several minutes; the pa
 | Link | Works? | Why |
 |---|---|---|
 | Direct video file: the address ends in `.mp4`, `.mov`, `.webm` etc., is public and under 500 MB (e.g. the samples above, a public S3 or Cloudinary file) | ✅ Yes | The server can download the file directly |
+| Pixabay or Pexels video page, e.g. `https://pixabay.com/videos/construction-worker-construction-site-135891/` | ✅ Yes | Their pages block downloads, so SiteGuard asks each site's official API for the video file instead |
 | YouTube | ❌ No | YouTube blocks cloud servers with a "confirm you're not a bot" check |
 | Vimeo | ❌ No | Vimeo only allows downloads with a signed-in account |
-| Stock-video pages (Pixabay, Shutterstock, Pexels pages) | ❌ No | They block automated downloads, and the link is a web page, not a file |
+| Other stock-video sites (Shutterstock, Adobe Stock, …) | ❌ No | They block automated downloads, and their clips are paid or watermarked |
 | Sharing pages (Google Drive, OneDrive previews) | ❌ Usually not | The link opens a web page, not the file |
 
 **Quick check:** open the link in a new browser tab. If you see only the video, or the file starts downloading, the link
@@ -304,3 +305,4 @@ python -m ppe.monitor --source video.mp4 --out outputs/run       # annotated MP4
 - [Safety Helmet Detection dataset](https://www.kaggle.com/datasets/andrewmvd/hard-hat-detection) (Kaggle, andrewmvd).
 - [Ultralytics YOLO](https://github.com/ultralytics/ultralytics) and ByteTrack.
 - Demo footage and the clips in `samples/` from [Pexels](https://www.pexels.com) (free licence).
+- Pixabay and Pexels links are resolved with the [Pixabay API](https://pixabay.com/api/docs/) and the [Pexels API](https://www.pexels.com/api/); videos remain the work of their creators on those sites.
